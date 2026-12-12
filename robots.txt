@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+Disallow: /source/
+
+Sitemap: https://euro-vista.net/sitemap.xml

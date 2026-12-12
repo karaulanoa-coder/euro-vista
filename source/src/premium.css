@@ -1,0 +1,8 @@
+
+/* live map: light lines running along routes */
+.map3d .flow{fill:none;stroke:#FFF1BF;stroke-width:3.4;stroke-linecap:round;stroke-dasharray:.08 .92;stroke-dashoffset:.08;
+  animation:flow var(--d) linear infinite;animation-delay:calc(2.2s + var(--i)*.45s);filter:drop-shadow(0 0 4px rgba(242,182,50,.95))}
+.map3d .runner{fill:#fff;stroke:#F2B632;stroke-width:1.5;filter:drop-shadow(0 0 5px #F2B632)}
+@keyframes flow{from{stroke-dashoffset:.08}to{stroke-dashoffset:-.92}}
+.btn .tg{flex:none;width:20px;height:20px}
+@media (prefers-reduced-motion:reduce){.map3d .flow,.map3d .runner{display:none}}
