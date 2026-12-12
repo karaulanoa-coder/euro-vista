@@ -4,6 +4,7 @@
 
 Сборка: `cd source && python3 build.py` → папка `dist/`, её содержимое копируется в корень репозитория.
 
+- `PRELAUNCH = True` в `build.py` — на всех страницах noindex, пока не подключён домен euro-vista.net. После подключения: поставить False, вернуть файл CNAME.
 - `src/home.ru.html` — шаблон главной, украинский перевод главной — в `build.py` (UA_HOME)
 - `content.py`, `posts_*.py` — статьи блога (RU + UA)
 - `images.py` + `src/img/` — фото статей и alt-тексты

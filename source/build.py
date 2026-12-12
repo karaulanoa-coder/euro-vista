@@ -6,6 +6,7 @@ import os, re, shutil, json
 SRC, OUT = "src", "dist"
 MAPS = {"ru": "src/map.ru.svg", "uk": "src/map.uk.svg"}  # карта собирается в mapsrc/ (node build.mjs ru|uk)
 SITE = "https://euro-vista.net"
+PRELAUNCH = True  # пока домен не подключён: noindex на всех страницах; после подключения поставить False
 
 T = {
  "ru": dict(skip="Перейти к содержанию", home="EuroVista — на главную", menu="Открыть меню", navl="Основное меню",
@@ -345,6 +346,14 @@ def main():
                 urls.append(SITE + "/" + (rel_p[:-10] if rel_p.endswith("index.html") else rel_p))
     sm = "".join(f"<url><loc>{u}</loc></url>" for u in sorted(urls))
     open(f"{OUT}/sitemap.xml", "w").write(f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{sm}</urlset>\n')
+    if PRELAUNCH:
+        for root, _, files in os.walk(OUT):
+            for f in files:
+                if f.endswith(".html"):
+                    fp = os.path.join(root, f); t = open(fp).read()
+                    if 'name="robots"' not in t:
+                        t = t.replace('<meta charset="utf-8">', '<meta charset="utf-8">\n<meta name="robots" content="noindex, nofollow">', 1)
+                    open(fp, "w").write(t)
     # проверка: в украинских страницах не должно остаться русских букв ы э ъ ё
     for root, _, files in os.walk(f"{OUT}/ua"):
         for f in files:
