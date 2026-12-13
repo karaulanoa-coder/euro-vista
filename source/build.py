@@ -321,6 +321,8 @@ def main():
     shutil.copy(f"{SRC}/favicon.svg", f"{OUT}/assets/favicon.svg")
     shutil.copytree(f"{SRC}/img", f"{OUT}/assets/img")
     shutil.copytree(f"{SRC}/fonts", f"{OUT}/fonts")
+    for vf in os.listdir(f"{SRC}/verify"):  # файлы подтверждения Search Console / Яндекс Вебмастера
+        shutil.copy(f"{SRC}/verify/{vf}", f"{OUT}/{vf}")
     from legal import DATENSCHUTZ
     ds = shell("ru", "", "Datenschutzerklärung — EuroVista", "Datenschutzerklärung der Website EuroVista: Hosting, Server-Logfiles, keine Cookies, Ihre Rechte nach DSGVO.",
                "", "ua/index.html", "legal", DATENSCHUTZ, {"@context": "https://schema.org", "@type": "WebPage", "name": "Datenschutzerklärung", "inLanguage": "de"})
