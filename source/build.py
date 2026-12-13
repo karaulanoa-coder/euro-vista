@@ -6,7 +6,7 @@ import os, re, shutil, json
 SRC, OUT = "src", "dist"
 MAPS = {"ru": "src/map.ru.svg", "uk": "src/map.uk.svg"}  # карта собирается в mapsrc/ (node build.mjs ru|uk)
 SITE = "https://euro-vista.net"
-PRELAUNCH = True  # пока домен не подключён: noindex на всех страницах; после подключения поставить False
+PRELAUNCH = False  # домен euro-vista.net подключён 13.12.2026
 
 T = {
  "ru": dict(skip="Перейти к содержанию", home="EuroVista — на главную", menu="Открыть меню", navl="Основное меню",
