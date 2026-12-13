@@ -343,7 +343,7 @@ def main():
     urls = []
     for root, _, files in os.walk(OUT):
         for f in files:
-            if f.endswith(".html") and f != "datenschutz.html":
+            if f.endswith(".html") and f != "datenschutz.html" and not f.startswith(("google", "yandex_")):
                 rel_p = os.path.relpath(os.path.join(root, f), OUT).replace("\\", "/")
                 urls.append(SITE + "/" + (rel_p[:-10] if rel_p.endswith("index.html") else rel_p))
     sm = "".join(f"<url><loc>{u}</loc></url>" for u in sorted(urls))
