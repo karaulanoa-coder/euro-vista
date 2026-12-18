@@ -104,6 +104,9 @@ def call(model, body, timeout=180):
     return r.json()
 
 
+GROUNDED = {"ok": True}
+
+
 def call_text(body):
     last = None
     variants = [body]
@@ -119,6 +122,7 @@ def call_text(body):
                 last = e; log("text model failed:", e)
         if attempt == 0 and len(variants) > 1:
             log("retrying without google_search")
+            GROUNDED["ok"] = False
     raise RuntimeError(f"no text model worked: {last}")
 
 
@@ -291,7 +295,7 @@ def main():
                "slug": {"ru": slug_ru, "uk": slug_uk}, "ru": it["ru"], "uk": it["uk"],
                "image": img or FALLBACK_IMG.get(it.get("category"), "weekend-cover"), "image_generated": bool(img),
                "image_alt": it.get("image_alt", {"ru": it["ru"]["title"], "uk": it["uk"]["title"]}),
-               "reviewed": False}
+               "grounded": GROUNDED["ok"], "reviewed": False}
         with open(os.path.join(ITEMS, f"{nid}.json"), "w") as f:
             json.dump(rec, f, ensure_ascii=False, indent=1)
         log("saved", nid, "image:", rec["image"])

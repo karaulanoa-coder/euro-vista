@@ -17,6 +17,7 @@ for f in items:
     img = os.path.join(HERE, "..", "src", "img", n["image"] + "-1600.webp")
     print(f"\n— {f}\n  RU: {n['ru']['title']}\n  UA: {n['uk']['title']}\n  категория: {n['category']}"
           f" | правила для украинцев: {'ДА — сверить с источниками' if n.get('is_rules') else 'нет'}"
+          f"{' | ПОИСК БЫЛ НЕДОСТУПЕН — сверить ВСЕ факты' if n.get('grounded') is False else ''}"
           f" | картинка: {'сгенерирована' if n.get('image_generated') else 'запасная'} {'OK' if os.path.exists(img) else 'НЕТ ФАЙЛА'}"
           f" | проверено: {n.get('reviewed')}")
     print(f"  штампы RU: {ru or '—'}\n  штампы UA: {uk or '—'}")
