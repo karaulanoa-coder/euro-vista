@@ -17,7 +17,7 @@ API = "https://generativelanguage.googleapis.com/v1beta/models/{m}:generateConte
 KEY = os.environ.get("GEMINI_API_KEY", "")
 
 # Модели: первая доступная из списка. Можно переопределить через переменные окружения.
-TEXT_MODELS = [m for m in os.environ.get("GEMINI_TEXT_MODELS", "gemini-3.8-flash,gemini-3.7-flash,gemini-3.6-flash,gemini-2.5-flash").split(",") if m]
+TEXT_MODELS = [m for m in os.environ.get("GEMINI_TEXT_MODELS", "gemini-3.8-flash,gemini-3.7-flash,gemini-3.6-flash,gemini-3.5-flash,gemini-3.5-flash-lite").split(",") if m]
 IMAGE_MODELS = [m for m in os.environ.get("GEMINI_IMAGE_MODELS", "gemini-3.1-flash-image,gemini-3.1-flash-lite-image,gemini-2.5-flash-image").split(",") if m]
 
 MAX_ITEMS = 2
@@ -27,7 +27,7 @@ MIN_ITEMS = 1
 FEEDS = [
     "https://www.tagesschau.de/index~rss2.xml",
     "https://rss.dw.com/rdf/rss-ru-all",
-    "https://rss.dw.com/rdf/rss-uk-all",
+    "https://rss.dw.com/rdf/rss-ukr-all",
     "https://www.swr.de/swraktuell/baden-wuerttemberg/index~rss2.xml",
 ]
 
@@ -85,25 +85,40 @@ SCHEMA_HINT = """Верни ТОЛЬКО JSON без пояснений, мас�
 
 
 def log(*a):
-    print(dt.datetime.utcnow().strftime("%H:%M:%S"), *a, flush=True)
+    print(dt.datetime.now(dt.timezone.utc).strftime("%H:%M:%S"), *a, flush=True)
 
 
 def call(model, body, timeout=180):
     r = requests.post(API.format(m=model), params={"key": KEY}, json=body, timeout=timeout)
     if r.status_code != 200:
-        raise RuntimeError(f"{model}: HTTP {r.status_code} {r.text[:300]}")
+        msg = r.text
+        try:
+            err = r.json().get("error", {})
+            msg = err.get("message", "")[:200]
+            for d in err.get("details", []):
+                for v in d.get("violations", []):
+                    msg += f" | {v.get('quotaId','')} {v.get('quotaValue','')}"
+        except Exception:
+            msg = msg[:300]
+        raise RuntimeError(f"{model}: HTTP {r.status_code} {msg}")
     return r.json()
 
 
 def call_text(body):
     last = None
-    for m in TEXT_MODELS:
-        try:
-            j = call(m, body)
-            parts = j["candidates"][0]["content"]["parts"]
-            return "".join(p.get("text", "") for p in parts), m
-        except Exception as e:  # модель недоступна — пробуем следующую
-            last = e; log("text model failed:", e)
+    variants = [body]
+    if "tools" in body:  # если поиск Google недоступен на этом тарифе — пробуем без него
+        variants.append({k: v for k, v in body.items() if k != "tools"})
+    for attempt, b in enumerate(variants):
+        for m in TEXT_MODELS:
+            try:
+                j = call(m, b)
+                parts = j["candidates"][0]["content"]["parts"]
+                return "".join(p.get("text", "") for p in parts), m
+            except Exception as e:  # модель недоступна — пробуем следующую
+                last = e; log("text model failed:", e)
+        if attempt == 0 and len(variants) > 1:
+            log("retrying without google_search")
     raise RuntimeError(f"no text model worked: {last}")
 
 
