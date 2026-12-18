@@ -101,3 +101,11 @@ main.plain>section,main.plain>article{min-height:auto}
 .legal .stand{color:var(--ink-2);font-size:15px;margin-top:32px}
 main.plain>section.legal-sec{padding:24px 0 96px}
 h1,h2{overflow-wrap:break-word;-webkit-hyphens:auto;hyphens:auto}
+
+/* news list */
+.news-list .posts{grid-template-columns:repeat(3,minmax(0,1fr))}
+.news-list .post-body{padding:22px 24px}
+.news-list .post-body h2{font-size:clamp(18px,1.5vw,21px);line-height:1.25}
+.news-list .post-body p:not(.meta){font-size:15px}
+@media (max-width:1024px){.news-list .posts{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:760px){.news-list .posts{grid-template-columns:minmax(0,1fr)}}

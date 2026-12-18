@@ -10,12 +10,12 @@ PRELAUNCH = False  # домен euro-vista.net подключён 13.12.2026
 
 T = {
  "ru": dict(skip="Перейти к содержанию", home="EuroVista — на главную", menu="Открыть меню", navl="Основное меню",
-            how="Как мы путешествуем", next="Ближайшая поездка", trips="Наши поездки", blog="Блог", faq="Вопросы",
+            how="Как мы путешествуем", next="Ближайшая поездка", trips="Наши поездки", blog="Блог", news="Новости", faq="Вопросы",
             join="Вступить в группу", langl="Язык сайта", foot="Групповые поездки из Баден-Вюртемберга",
             legal="Юридическая информация", crumbs="Хлебные крошки", main="Главная", read="Читать статью",
             min="мин чтения", example="пример", draft="тема в работе", back="Все статьи"),
  "uk": dict(skip="Перейти до змісту", home="EuroVista — на головну", menu="Відкрити меню", navl="Основне меню",
-            how="Як ми подорожуємо", next="Найближча поїздка", trips="Наші поїздки", blog="Блог", faq="Питання",
+            how="Як ми подорожуємо", next="Найближча поїздка", trips="Наші поїздки", blog="Блог", news="Новини", faq="Питання",
             join="Вступити до групи", langl="Мова сайту", foot="Групові поїздки з Баден-Вюртемберга",
             legal="Юридична інформація", crumbs="Навігаційний ланцюжок", main="Головна", read="Читати статтю",
             min="хв читання", example="приклад", draft="тема в роботі", back="Усі статті"),
@@ -39,6 +39,7 @@ def header(lang, R, page, other_href, on_home):
     ru_a = f'<a href="{other_href if lang=="uk" else "#"}" lang="ru" hreflang="ru"{cur if lang=="ru" else ""}>RU</a>'
     uk_a = f'<a href="{other_href if lang=="ru" else "#"}" lang="uk" hreflang="uk"{cur if lang=="uk" else ""}>UA</a>'
     blog_cur = cur if page.startswith("blog") else ""
+    news_cur = cur if page.startswith("news") else ""
     return f'''<header class="top" id="top">
   <div class="wrap">
     <a class="logo" href="{h}#hero" aria-label="{t["home"]}">{LOGO}<span>Euro<b>Vista</b></span></a>
@@ -48,7 +49,7 @@ def header(lang, R, page, other_href, on_home):
     </button>
     <nav class="nav" id="nav" aria-label="{t["navl"]}">
       <a class="l" href="{h}#how">{t["how"]}</a>
-      <a class="l" href="{h}#trips">{t["trips"]}</a>
+      <a class="l" href="{R}{PFX[lang]}news/index.html"{news_cur}>{t["news"]}</a>
       <a class="l" href="{R}{PFX[lang]}blog/index.html"{blog_cur}>{t["blog"]}</a>
       <a class="l" href="{h}#faq">{t["faq"]}</a>
       <a class="btn btn-main" href="#telegram" data-telegram>{TG}{t["join"]}</a>
@@ -75,6 +76,7 @@ def footer(lang, R):
       <a class="logo" href="{R}{PFX[lang]}index.html"><span>Euro<b>Vista</b></span></a>
       <span>{t["foot"]}</span>
       <nav aria-label="{t["legal"]}">
+        <a href="{R}{PFX[lang]}news/index.html">{t["news"]}</a>
         <a href="{R}{PFX[lang]}blog/index.html">{t["blog"]}</a>
         <a href="#telegram" data-telegram>Telegram</a>
         <a href="{R}impressum.html">Impressum</a>
@@ -315,6 +317,96 @@ def build_post(lang, p):
     return out
 
 
+# ---------- новости ----------
+NEWS_DIR = "news/items"
+NEWS_T = {
+ "ru": dict(title="Новости для путешествий и жизни в Германии — EuroVista", h1="Новости",
+            lead="Коротко о том, что важно для поездок из Баден-Вюртемберга и для жизни в Германии: транспорт, правила въезда, события, новости для украинцев.",
+            desc="Новости EuroVista: поездки из Германии, правила въезда, Deutsche Bahn, события в Баден-Вюртемберге и новости для украинцев в Германии.",
+            cat={"travel": "Поездки", "events": "События", "ukrainians": "Украинцам в Германии"}, all="Все новости",
+            cta_h="Хотите ездить с группой?", cta_p="Новые направления мы объявляем в&nbsp;Telegram-группе."),
+ "uk": dict(title="Новини для подорожей і життя в Німеччині — EuroVista", h1="Новини",
+            lead="Коротко про те, що важливо для поїздок із Баден-Вюртемберга та для життя в Німеччині: транспорт, правила в’їзду, події, новини для українців.",
+            desc="Новини EuroVista: поїздки з Німеччини, правила в’їзду, Deutsche Bahn, події в Баден-Вюртемберзі та новини для українців у Німеччині.",
+            cat={"travel": "Поїздки", "events": "Події", "ukrainians": "Українцям у Німеччині"}, all="Усі новини",
+            cta_h="Хочете їздити з групою?", cta_p="Нові напрямки ми оголошуємо в&nbsp;Telegram-групі."),
+}
+
+def load_news():
+    items = []
+    if os.path.isdir(NEWS_DIR):
+        for f in sorted(os.listdir(NEWS_DIR)):
+            if f.endswith(".json"):
+                try:
+                    items.append(json.load(open(os.path.join(NEWS_DIR, f))))
+                except Exception as e:
+                    print("news skipped:", f, e)
+    items.sort(key=lambda n: (n["date"], n["id"]), reverse=True)
+    return items
+
+def news_url(n, lang):
+    return f'{n["date"]}-{n["slug"][lang]}.html'
+
+def esc(t):
+    return (t or "").replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;").replace('"', "&quot;")
+
+def news_img(n, lang, R, big=False):
+    k = n["image"]; alt = esc(n.get("image_alt", {}).get(lang, n[lang]["title"]))
+    if big:
+        return (f'<div class="art-cover ph"><img src="{R}assets/img/{k}-1600.webp" srcset="{R}assets/img/{k}-800.webp 800w, {R}assets/img/{k}-1600.webp 1600w" '
+                f'sizes="(max-width:1240px) 100vw, 1200px" width="1600" height="900" fetchpriority="high" decoding="async" alt="{alt}"></div>')
+    return (f'<div class="ph"><img src="{R}assets/img/{k}-800.webp" width="800" height="450" loading="lazy" decoding="async" alt="{alt}"></div>')
+
+def build_news_index(lang, items):
+    t, nt = T[lang], NEWS_T[lang]; R = rel(lang, 1)
+    cards = "".join(f'''<a class="post" href="{news_url(n, lang)}">
+        {news_img(n, lang, R)}
+        <div class="post-body"><p class="meta">{nt["cat"].get(n["category"], "")} · {fdate(n["date"], lang)}</p><h2>{n[lang]["title"]}</h2><p>{n[lang]["lead"]}</p></div>
+      </a>''' for n in items)
+    empty = "" if items else '<p class="lead">Скоро здесь появятся первые новости.</p>' if lang == "ru" else '<p class="lead">Незабаром тут з’являться перші новини.</p>'
+    body = f'''<section class="page-head">
+  <div class="wrap">
+    <nav class="crumbs" aria-label="{t['crumbs']}"><a href="../index.html">{t['main']}</a><span aria-hidden="true">/</span><span>{nt['h1']}</span></nav>
+    <h1>{nt['h1']}</h1>
+    <p class="lead">{nt['lead']}</p>
+  </div>
+</section>
+<section class="posts-sec news-list"><div class="wrap">{empty}<div class="posts">{cards}</div></div></section>'''
+    other = "../ua/news/index.html" if lang == "ru" else "../../news/index.html"
+    schema = {"@context": "https://schema.org", "@type": "CollectionPage", "name": nt["h1"], "inLanguage": lang}
+    return shell(lang, R, nt["title"], nt["desc"], hreflang("news/", "ua/news/"), other, "news", body, schema)
+
+def build_news_item(lang, n):
+    t, nt, c = T[lang], NEWS_T[lang], n[lang]; R = rel(lang, 1)
+    o = "uk" if lang == "ru" else "ru"
+    other = f"../ua/news/{news_url(n, o)}" if lang == "ru" else f"../../news/{news_url(n, o)}"
+    body = f'''<article class="article">
+  <header class="art-head">
+    <div class="wrap narrow">
+      <nav class="crumbs" aria-label="{t['crumbs']}"><a href="../index.html">{t['main']}</a><span aria-hidden="true">/</span><a href="index.html">{nt['h1']}</a></nav>
+      <p class="meta">{nt["cat"].get(n["category"], "")} · <time datetime="{n['date']}">{fdate(n['date'], lang)}</time></p>
+      <h1>{c['title']}</h1>
+      <p class="lead">{c['lead']}</p>
+    </div>
+    <div class="wrap">{news_img(n, lang, R, big=True)}</div>
+  </header>
+  <div class="wrap narrow prose">
+    {c['html']}
+    <aside class="art-cta">
+      <h2>{nt['cta_h']}</h2>
+      <p>{nt['cta_p']}</p>
+      <a class="btn btn-main" href="#telegram" data-telegram>{TG}{t['join']}</a>
+    </aside>
+    <p class="back"><a href="index.html">← {nt['all']}</a></p>
+  </div>
+</article>'''
+    schema = {"@context": "https://schema.org", "@type": "NewsArticle", "headline": c["title"], "description": c.get("desc", c["lead"]),
+              "inLanguage": lang, "datePublished": n["date"], "image": f'{SITE}/assets/img/{n["image"]}-1600.webp',
+              "publisher": {"@type": "Organization", "name": "EuroVista"}}
+    alt = hreflang(f"news/{news_url(n, 'ru')}", f"ua/news/{news_url(n, 'uk')}")
+    out = shell(lang, R, esc(c.get("seo_title") or c["title"]) + " — EuroVista", esc(c.get("desc", c["lead"])), alt, other, "news-item", body, schema, "article")
+    return out.replace('<meta property="og:type" content="article">', f'<meta property="og:type" content="article">\n<meta property="og:image" content="{SITE}/assets/img/{n["image"]}-1600.webp">', 1)
+
 def main():
     if os.path.exists(OUT): shutil.rmtree(OUT)
     os.makedirs(f"{OUT}/assets"); os.makedirs(f"{OUT}/blog"); os.makedirs(f"{OUT}/ua/blog")
@@ -340,6 +432,11 @@ def main():
         open(f"{base}/blog/index.html", "w").write(build_blog_index(lang))
         for p in POSTS:
             open(f"{base}/blog/{p['slug'][lang]}.html", "w").write(build_post(lang, p))
+        news = load_news()
+        os.makedirs(f"{base}/news", exist_ok=True)
+        open(f"{base}/news/index.html", "w").write(build_news_index(lang, news))
+        for n in news:
+            open(f"{base}/news/{news_url(n, lang)}", "w").write(build_news_item(lang, n))
     urls = []
     for root, _, files in os.walk(OUT):
         for f in files:
