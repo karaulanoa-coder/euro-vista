@@ -376,6 +376,20 @@ def build_news_index(lang, items):
     schema = {"@context": "https://schema.org", "@type": "CollectionPage", "name": nt["h1"], "inLanguage": lang}
     return shell(lang, R, nt["title"], nt["desc"], hreflang("news/", "ua/news/"), other, "news", body, schema)
 
+def news_body(n, lang, R):
+    html = n[lang]["html"]
+    k = n.get("body_image")
+    if not k:
+        return html
+    alt = esc(n.get("body_image_alt", {}).get(lang, n[lang]["title"]))
+    fig = (f'<figure class="art-fig"><img src="{R}assets/img/{k}-1200.webp" width="1200" height="675" loading="lazy" '
+           f'decoding="async" alt="{alt}"></figure>')
+    i = html.rfind("<h2")
+    if i <= 0:
+        i = html.find("</p>") + 4 if "</p>" in html else len(html)
+    return html[:i] + fig + html[i:]
+
+
 def build_news_item(lang, n):
     t, nt, c = T[lang], NEWS_T[lang], n[lang]; R = rel(lang, 1)
     o = "uk" if lang == "ru" else "ru"
@@ -391,7 +405,7 @@ def build_news_item(lang, n):
     <div class="wrap">{news_img(n, lang, R, big=True)}</div>
   </header>
   <div class="wrap narrow prose">
-    {c['html']}
+    {news_body(n, lang, R)}
     <aside class="art-cta">
       <h2>{nt['cta_h']}</h2>
       <p>{nt['cta_p']}</p>

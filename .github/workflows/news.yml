@@ -1,19 +1,18 @@
-name: Daily news (Gemini)
+name: Publish news (из таблицы Gemini)
 
-# 02:40 UTC = 05:40 по Москве: у GitHub расписание иногда запаздывает,
-# поэтому стартуем заранее, чтобы новости были на сайте к 06:00.
+# Gemini (запланированное действие в приложении, 05:00 МСК) пишет новости в Google Таблицу.
+# Этот workflow забирает строки со status = ready и публикует их.
+# 02:45 и 02:58 UTC = 05:45 и 05:58 МСК (к 06:00), запасные запуски 07:30 и 12:00 МСК.
 on:
   schedule:
-    - cron: "40 2 * * *"
+    - cron: "45 2 * * *"
+    - cron: "58 2 * * *"
+    - cron: "30 4 * * *"
+    - cron: "0 9 * * *"
   workflow_dispatch:
-    inputs:
-      force:
-        description: "Сгенерировать, даже если новости за сегодня уже есть (1 = да)"
-        required: false
-        default: ""
   push:
     branches: [main]
-    paths: ["source/news/requests/**"]   # Claude может перезапустить Gemini, изменив файл в этой папке
+    paths: ["source/news/requests/**"]   # Claude может запустить публикацию, изменив файл в этой папке
 
 permissions:
   contents: write
@@ -33,16 +32,15 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install requests pillow
-      - name: Gemini — найти, написать, нарисовать
+      - name: Забрать новости из таблицы
         env:
-          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-          FORCE: ${{ github.event.inputs.force }}
+          NEWS_SHEET_CSV_URL: ${{ secrets.NEWS_SHEET_CSV_URL }}
           TZ: Europe/Moscow
-        run: python source/news/gemini_news.py
+        run: python source/news/sync_news.py
       - name: Собрать сайт
         run: |
           cd source && python build.py && cd ..
-          cp -r source/dist/. .
+          cp -r source/dist/. . && rm -rf source/dist
       - name: Опубликовать
         run: |
           git config user.name "EuroVista News Bot"
