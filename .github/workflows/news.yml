@@ -49,6 +49,12 @@ jobs:
           if git diff --cached --quiet; then echo "Нет изменений"; exit 0; fi
           git commit -m "Новости $(TZ=Europe/Moscow date +%Y-%m-%d)"
           git push
+      - name: Сообщить Яндексу и Bing о новых страницах (IndexNow)
+        run: |
+          sleep 75   # ждём, пока GitHub Pages выложит новые страницы и файл ключа
+          python source/news/indexnow.py
+          git add source/news/indexnow-last.txt 2>/dev/null || true
+          if ! git diff --cached --quiet; then git commit -m "IndexNow: отправлены новые адреса" && git push; fi
       - name: Запустить пересборку GitHub Pages
         env:
           GH_TOKEN: ${{ github.token }}

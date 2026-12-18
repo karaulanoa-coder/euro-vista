@@ -3,3 +3,4 @@ Allow: /
 Disallow: /source/
 
 Sitemap: https://euro-vista.net/sitemap.xml
+Sitemap: https://euro-vista.net/sitemap-news.xml

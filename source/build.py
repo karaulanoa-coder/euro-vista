@@ -1,11 +1,13 @@
 """Сборка сайта EuroVista: RU (корень) и UA (/ua/), главная + блог.
 Запуск: python3 build.py  ->  папка dist/
 """
+import email.utils, datetime
 import os, re, shutil, json
 
 SRC, OUT = "src", "dist"
 MAPS = {"ru": "src/map.ru.svg", "uk": "src/map.uk.svg"}  # карта собирается в mapsrc/ (node build.mjs ru|uk)
 SITE = "https://euro-vista.net"
+INDEXNOW_KEY = "f6a33462d59e4d4154e6e4477c69f8f3"   # ключ IndexNow (Яндекс, Bing): файл <ключ>.txt в корне сайта
 PRELAUNCH = False  # домен euro-vista.net подключён 13.12.2026
 
 T = {
@@ -437,7 +439,8 @@ def main():
     # GitHub Pages: свой домен, без Jekyll, robots и карта сайта
     open(f"{OUT}/CNAME", "w").write("euro-vista.net\n")
     open(f"{OUT}/.nojekyll", "w").write("")
-    open(f"{OUT}/robots.txt", "w").write(f"User-agent: *\nAllow: /\nDisallow: /source/\n\nSitemap: {SITE}/sitemap.xml\n")
+    open(f"{OUT}/robots.txt", "w").write(f"User-agent: *\nAllow: /\nDisallow: /source/\n\nSitemap: {SITE}/sitemap.xml\nSitemap: {SITE}/sitemap-news.xml\n")
+    open(f"{OUT}/{INDEXNOW_KEY}.txt", "w").write(INDEXNOW_KEY)
 
     open(f"{OUT}/assets/site.css", "w").write(open(f"{SRC}/fonts.css").read() + open(f"{SRC}/base.css").read() + open(f"{SRC}/extra.css").read() + open(f"{SRC}/premium.css").read())
     for lang in ("ru", "uk"):
@@ -457,8 +460,49 @@ def main():
             if f.endswith(".html") and f != "datenschutz.html" and not f.startswith(("google", "yandex_")):
                 rel_p = os.path.relpath(os.path.join(root, f), OUT).replace("\\", "/")
                 urls.append(SITE + "/" + (rel_p[:-10] if rel_p.endswith("index.html") else rel_p))
-    sm = "".join(f"<url><loc>{u}</loc></url>" for u in sorted(urls))
+    # даты изменения: у новостей — дата новости, у лент и главной — дата последней новости
+    news = load_news()
+    last = news[0]["date"] if news else None
+    lastmod = {}
+    for n in news:
+        lastmod[f"{SITE}/news/{news_url(n, 'ru')}"] = n["date"]
+        lastmod[f"{SITE}/ua/news/{news_url(n, 'uk')}"] = n["date"]
+    if last:
+        for u in (f"{SITE}/", f"{SITE}/ua/", f"{SITE}/news/", f"{SITE}/ua/news/"):
+            lastmod[u] = last
+    sm = "".join(f"<url><loc>{u}</loc>" + (f"<lastmod>{lastmod[u]}</lastmod>" if u in lastmod else "") + "</url>" for u in sorted(urls))
     open(f"{OUT}/sitemap.xml", "w").write(f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{sm}</urlset>\n')
+    # карта для Google News: только новости за последние 2 суток
+    today = datetime.date.today()
+    fresh = [n for n in news if (today - datetime.date.fromisoformat(n["date"])).days <= 2]
+    nm = ""
+    for n in fresh:
+        for lang, pref in (("ru", "news"), ("uk", "ua/news")):
+            nm += (f"<url><loc>{SITE}/{pref}/{news_url(n, lang)}</loc><news:news><news:publication><news:name>EuroVista</news:name>"
+                   f"<news:language>{lang}</news:language></news:publication><news:publication_date>{n['date']}</news:publication_date>"
+                   f"<news:title>{esc(n[lang]['title'])}</news:title></news:news></url>")
+    open(f"{OUT}/sitemap-news.xml", "w").write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" '
+                                               f'xmlns:news="http://www.google.com/schemas/sitemap-news/0.9">{nm}</urlset>\n')
+    # RSS-ленты новостей (для агрегаторов, Feedly, Яндекса)
+    for lang, pref in (("ru", "news"), ("uk", "ua/news")):
+        nt = NEWS_T[lang]
+        items = "".join(
+            f"<item><title>{esc(n[lang]['title'])}</title><link>{SITE}/{pref}/{news_url(n, lang)}</link>"
+            f"<guid isPermaLink=\"true\">{SITE}/{pref}/{news_url(n, lang)}</guid>"
+            f"<pubDate>{email.utils.format_datetime(datetime.datetime.fromisoformat(n['date'] + 'T06:00:00+03:00'))}</pubDate>"
+            f"<description>{esc(n[lang]['lead'])}</description>"
+            f"<enclosure url=\"{SITE}/assets/img/{n['image']}-800.webp\" type=\"image/webp\" length=\"0\"/></item>"
+            for n in news[:30])
+        open(f"{OUT}/{pref}/rss.xml", "w").write(
+            f'<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom"><channel>'
+            f"<title>{esc(nt['title'])}</title><link>{SITE}/{pref}/</link><description>{esc(nt['desc'])}</description>"
+            f"<language>{lang}</language><atom:link href=\"{SITE}/{pref}/rss.xml\" rel=\"self\" type=\"application/rss+xml\"/>{items}</channel></rss>\n")
+        for f in os.listdir(f"{OUT}/{pref}"):
+            if f.endswith(".html"):
+                fp = f"{OUT}/{pref}/{f}"; t = open(fp).read()
+                if "application/rss+xml" not in t:
+                    t = t.replace("</head>", f'<link rel="alternate" type="application/rss+xml" title="{esc(nt["title"])}" href="{SITE}/{pref}/rss.xml">\n</head>', 1)
+                    open(fp, "w").write(t)
     if PRELAUNCH:
         for root, _, files in os.walk(OUT):
             for f in files:
