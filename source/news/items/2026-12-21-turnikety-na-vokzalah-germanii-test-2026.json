@@ -21,7 +21,7 @@
     "uk": "Пасажири проходять крізь електронні квиткові турнікети на європейському вокзалі"
   },
   "grounded": true,
-  "reviewed": false,
+  "reviewed": true,
   "from": "gemini-app",
   "body_image": "news/2026-12-21-turnikety-na-vokzalah-germanii-test-2026-2",
   "body_image_alt": {
