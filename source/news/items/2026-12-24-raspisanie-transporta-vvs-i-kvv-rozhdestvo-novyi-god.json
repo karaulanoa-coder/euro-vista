@@ -21,7 +21,7 @@
     "uk": "Жовтий міський трамвай прибуває на зупинку в місті Баден-Вюртемберга в зимових сутінках"
   },
   "grounded": true,
-  "reviewed": false,
+  "reviewed": true,
   "from": "gemini-app",
   "body_image": "news/2026-12-24-raspisanie-transporta-vvs-i-kvv-rozhdestvo-novyi-god-2",
   "body_image_alt": {
