@@ -20,8 +20,9 @@ BLOG = {
 from posts_a import NEW_YEAR, FASNET
 from posts_b import WEEKEND, STRASBOURG
 from posts_c import PARIS, DOCS
+from posts_d import CALENDAR, VIGNETTE
 
-POSTS = [NEW_YEAR, WEEKEND, FASNET, STRASBOURG, PARIS, DOCS,
+POSTS = [CALENDAR, VIGNETTE, NEW_YEAR, WEEKEND, FASNET, STRASBOURG, PARIS, DOCS,
  {
   "slug": {"ru": "rozhdestvenskie-yarmarki-ryadom-s-baden-vyurtembergom",
            "uk": "rizdviani-yarmarky-poruch-z-baden-vyurtembergom"},

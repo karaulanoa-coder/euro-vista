@@ -434,6 +434,15 @@ h1,h2{overflow-wrap:break-word;-webkit-hyphens:auto;hyphens:auto}
 @media (max-width:1024px){.news-list .posts{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:760px){.news-list .posts{grid-template-columns:minmax(0,1fr)}}
 
+/* таблицы в статьях */
+.prose .tbl{overflow-x:auto;margin:0 0 24px;border:1px solid #DCE5EE;border-radius:14px}
+.prose table{width:100%;border-collapse:collapse;font-size:16px;line-height:1.45}
+.prose th,.prose td{padding:11px 14px;text-align:left;vertical-align:top}
+.prose thead th{background:#EEF3F8;color:#17324D;font-weight:700}
+.prose tbody tr+tr td{border-top:1px solid #E6EDF4}
+.prose tbody td:first-child{font-weight:600}
+@media (max-width:560px){.prose table{font-size:15px}.prose th,.prose td{padding:9px 10px}}
+
 /* live map: light lines running along routes */
 .map3d .flow{fill:none;stroke:#FFF1BF;stroke-width:3.4;stroke-linecap:round;stroke-dasharray:.08 .92;stroke-dashoffset:.08;
   animation:flow var(--d) linear infinite;animation-delay:calc(2.2s + var(--i)*.45s);filter:drop-shadow(0 0 4px rgba(242,182,50,.95))}
