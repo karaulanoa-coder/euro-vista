@@ -6,14 +6,14 @@ BLOG = {
             h1="Блог о поездках из Баден-Вюртемберга",
             lead="Куда съездить на день или на выходные, что посмотреть по дороге и как устроены групповые поездки.",
             drafts_h="Скоро в блоге",
-            drafts=["Куда поехать на Пасху из Германии", "Шварцвальд за 1–2 дня: что посмотреть",
+            drafts=["Кёкенхоф и остров Майнау: весеннее цветение", "Нойшванштайн: билеты и как добраться",
                     "Кольмар и деревни Эльзаса"]),
  "uk": dict(title="Блог EuroVista — поїздки Європою з Баден-Вюртемберга",
             desc="Статті про поїздки Європою з Баден-Вюртемберга: куди поїхати на вихідні, ярмарки, маршрути й поради для групових подорожей.",
             h1="Блог про поїздки з Баден-Вюртемберга",
             lead="Куди поїхати на день чи на вихідні, що подивитися дорогою і як влаштовані групові поїздки.",
             drafts_h="Незабаром у блозі",
-            drafts=["Куди поїхати на Великдень із Німеччини", "Шварцвальд за 1–2 дні: що подивитися",
+            drafts=["Кекенгоф і острів Майнау: весняне цвітіння", "Нойшванштайн: квитки і як дістатися",
                     "Кольмар і села Ельзасу"]),
 }
 
@@ -21,8 +21,9 @@ from posts_a import NEW_YEAR, FASNET
 from posts_b import WEEKEND, STRASBOURG
 from posts_c import PARIS, DOCS
 from posts_d import CALENDAR, VIGNETTE
+from posts_e import EUROPAPARK, EASTER
 
-POSTS = [CALENDAR, VIGNETTE, NEW_YEAR, WEEKEND, FASNET, STRASBOURG, PARIS, DOCS,
+POSTS = [EUROPAPARK, EASTER, CALENDAR, VIGNETTE, NEW_YEAR, WEEKEND, FASNET, STRASBOURG, PARIS, DOCS,
  {
   "slug": {"ru": "rozhdestvenskie-yarmarki-ryadom-s-baden-vyurtembergom",
            "uk": "rizdviani-yarmarky-poruch-z-baden-vyurtembergom"},
